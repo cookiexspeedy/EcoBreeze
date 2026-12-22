@@ -46,9 +46,24 @@ async def slash_balance(interaction: discord.Interaction):
 
 @bot.command()
 async def daily(ctx):
-    # Starter command: daily cooldown will be added in a later development step.
+    remaining = await try_start_cooldown(
+        ctx.guild.id,
+        ctx.author.id,
+        "daily",
+        86400
+    )
+
+    if remaining > 0:
+        hours, remainder = divmod(remaining, 3600)
+        minutes = remainder // 60
+        return await ctx.send(
+            f"⏳ You can claim your daily reward again in "
+            f"**{hours}h {minutes}m**."
+        )
+
     await add_tokens(ctx.guild.id, ctx.author.id, 100)
-    await ctx.send("🎁 You received **100 Tokens**! (Starter version: no daily cooldown yet.)")
+    await ctx.send("🎁 You received **100 Tokens**!")
+
 
 @bot.command()
 @commands.has_permissions(administrator=True)
