@@ -81,6 +81,53 @@ async def slash_daily(interaction: discord.Interaction):
         ephemeral=True
     )
 
+@bot.tree.command(
+    name="cooldowns",
+    description="Check your remaining cooldowns"
+)
+async def slash_cooldowns(interaction: discord.Interaction):
+
+    actions = {
+        "daily": "🎁 Daily Reward"
+    }
+
+    lines = []
+
+    for action, label in actions.items():
+        remaining = await get_cooldown_remaining(
+            interaction.guild_id,
+            interaction.user.id,
+            action
+        )
+
+        if remaining > 0:
+            hours, remainder = divmod(remaining, 3600)
+            minutes, seconds = divmod(remainder, 60)
+
+            if hours > 0:
+                time_left = f"{hours}h {minutes}m"
+            elif minutes > 0:
+                time_left = f"{minutes}m {seconds}s"
+            else:
+                time_left = f"{seconds}s"
+
+            lines.append(f"{label}: ⏳ {time_left}")
+        else:
+            lines.append(f"{label}: ✅ Ready")
+
+    embed = discord.Embed(
+        title="⏰ Your Cooldowns",
+        description="\n".join(lines),
+        color=discord.Color.green()
+    )
+
+    embed.set_footer(text="EcoBreeze • Cooldown Tracker")
+
+    await interaction.response.send_message(
+        embed=embed,
+        ephemeral=True
+    )
+
 @bot.event
 async def on_command_error(ctx, error):
     if isinstance(error, commands.MissingPermissions):
